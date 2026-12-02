@@ -55,14 +55,13 @@
   function header() {
     const s = me();
     const dash = s ? `#/${s.role === "buyer" ? "buyer" : s.role === "maker" ? "maker" : "admin"}` : "#/login";
-    const acct = s ? `<a href="${dash}">Dashboard</a><button class="link" data-act="logout">Sign out</button>` : `<a href="#/login">Sign in</a><a class="btn sm" href="#/register-manufacturer">List your factory</a>`;
-    const onHome = (location.hash || "#/") === "#/" || location.hash === "";
+    const acct = s ? `<a href="${dash}">Dashboard</a><button class="link" data-act="logout">Sign out</button>` : `<a href="#/login">Sign in</a><a class="btn gold sm" href="#/register-manufacturer">List your factory</a>`;
     return `<a class="skip" href="#main">Skip to content</a>
-      <div class="util"><div class="wrap"><span>Working prototype — fictional demonstration data. Payments, verification and logistics are not live.</span></div></div>
-      <header class="top"><div class="wrap bar"><a class="logo" href="#/" aria-label="9jaSource home"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#0b3d2b"/><path d="M8 24V10l8-4 8 4v14M8 10l8 4 8-4M16 14v12" stroke="#d9a15b" stroke-width="2" fill="none" stroke-linejoin="round"/></svg><span>9ja<b>Source</b></span></a>
-      <nav class="mainnav" aria-label="Main"><a href="#/products">Products</a><a href="#/manufacturers">Manufacturers</a><a href="#/rfq/new">Request a quotation</a><a href="#/verification">Verification</a></nav>
+      <div class="util"><div class="wrap"><span>Working prototype · fictional demonstration data · payments, verification and logistics are not live</span><span class="hide-sm">Pilot cluster: Aba, Abia State</span></div></div>
+      <header class="top"><div class="wrap bar"><a class="logo" href="#/" aria-label="9jaSource home"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="3" fill="#cfa85a"/><path d="M8 24V10l8-4 8 4v14M8 10l8 4 8-4M16 14v12" stroke="#06231a" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg><span>9ja<b>Source</b></span></a>
+      <form class="search" data-form="search" role="search"><label class="sr" for="q">Search</label><select name="cat" aria-label="Category"><option value="">All categories</option>${CATS.map(c => `<option>${e(c)}</option>`).join("")}</select><input id="q" name="q" placeholder="Search products, e.g. leather shoes, school bags, uniforms" autocomplete="off"><button class="btn gold">Search</button></form>
       <div class="acts">${acct}</div></div>
-      ${onHome ? "" : `<div class="subbar"><div class="wrap"><form class="search" data-form="search" role="search"><label class="sr" for="q">Search</label><select name="cat" aria-label="Category"><option value="">All categories</option>${CATS.map(c => `<option>${e(c)}</option>`).join("")}</select><input id="q" name="q" placeholder="Search products — e.g. leather shoes" autocomplete="off"><button class="btn">Search</button></form></div></div>`}</header>`;
+      <nav class="catnav" aria-label="Main"><div class="wrap"><a href="#/products">All products</a><a href="#/manufacturers">Manufacturers</a>${["Footwear", "Leather goods", "Bags and luggage", "Garments and fashion"].map(c => `<a class="hide-sm" href="#/products?cat=${encodeURIComponent(c)}">${e(c)}</a>`).join("")}<a href="#/verification">Verification</a><a href="#/rfq/new" class="rfqlink">Request a quotation</a></div></nav></header>`;
   }
   function footer() {
     return `<footer><div class="wrap fgrid"><div><div class="logo light"><span>9ja<b>Source</b></span></div><p>Digital trade infrastructure for Nigerian manufacturing. Pilot cluster: Aba, Abia State.</p></div>
@@ -87,39 +86,38 @@
   function query() { const q = location.hash.split("?")[1] || ""; return Object.fromEntries(new URLSearchParams(q)); }
 
   // ---------- pages ----------
+  function floor(title, sub, cats, hue) {
+    const list = S.products.filter(p => cats.includes(p.cat)).slice(0, 4);
+    return `<section class="wrap sec"><div class="floor"><a class="floor-ban" href="#/products?cat=${encodeURIComponent(cats[0])}" style="--h:${hue}"><p class="kicker light">Collection</p><h3>${title}</h3><p>${sub}</p><span class="btn gold sm">Browse ${e(cats[0].toLowerCase())} →</span></a><div class="floor-grid">${list.map(pCard).join("")}</div></div></section>`;
+  }
   function home() {
-    const aba = S.manufacturers.filter(m => m.city === "Aba").slice(0, 3);
-    const feat = ["p1", "p6", "p8", "p5"].map(prod).filter(Boolean);
+    const aba = S.manufacturers.filter(m => m.city === "Aba");
     const rows = [["Finding suppliers", "Walk the market, rely on referrals and social media", "Search by category, location, MOQ and verification level"], ["Agreeing a price", "Verbal negotiation, message by message", "Written quotation: unit price, quantity, lead time, validity"], ["Judging credibility", "Reputation and trust in the individual", "Staged checks, each one recorded and dated"], ["Placing the order", "Phone call and a deposit", "Purchase order tied to the accepted quotation"], ["Following production", "Calling to ask", "Order stages visible to both parties"], ["Resolving a problem", "Informal, often no record", "Dispute opened against the order, with its history"]];
-    return `<section class="hero2"><div class="wrap hero2-in"><div>
-      <p class="kicker">Pilot cluster · Aba, Abia State</p>
-      <h1>Nigerian manufacturing,<br><em>easier to buy from.</em></h1>
-      <p class="lede">9jaSource connects bulk buyers with Nigerian factories and workshops — starting with Aba's footwear, leather, bag and garment makers. Compare suppliers, request written quotations and keep a record of every order.</p>
-      <form class="hero-search" data-form="search" role="search"><label class="sr" for="hq">What are you sourcing?</label><select name="cat" aria-label="Category"><option value="">All categories</option>${CATS.map(c => `<option>${e(c)}</option>`).join("")}</select><input id="hq" name="q" placeholder="What are you sourcing? e.g. leather shoes"><button class="btn">Search</button></form>
-      <p class="try">Try: ${["shoes", "bags", "polo", "uniform", "leather"].map(w => `<a href="#/products?q=${w}">${w}</a>`).join(" · ")}</p>
-      <div class="hero-links"><a class="btn lg" href="#/rfq/new">Request a quotation</a><a class="arrow" href="#/register-manufacturer">I'm a manufacturer →</a></div></div>
-      <aside class="doc" aria-label="Example quotation comparison"><div class="doc-h"><span>RFQ · illustrative example</span><span>Not real data</span></div>
-        <h2>Men's leather loafers — 500 pairs</h2><p class="muted sm">Delivery: Lagos · Required by 1 March · Black, sizes 40–46</p>
-        <table class="dt"><thead><tr><th>Supplier</th><th>Verification</th><th>Lead time</th><th class="r">Unit price</th></tr></thead><tbody>
-        <tr class="best"><td><b>Supplier A</b><small>Aba, Abia</small></td><td>Level 2</td><td>21 days</td><td class="r"><b>₦15,200</b></td></tr>
-        <tr><td><b>Supplier B</b><small>Aba, Abia</small></td><td>Level 1</td><td>28 days</td><td class="r">₦15,900</td></tr>
-        <tr><td><b>Supplier C</b><small>Kano, Kano</small></td><td>Level 0</td><td>30 days</td><td class="r">₦14,800</td></tr></tbody></table>
-        <p class="doc-f"><span>Order value at Supplier A</span><b>₦7,600,000</b></p></aside></div></section>
-    <section class="keys"><div class="wrap keys-in"><div><span>01</span><h3>Verification in levels</h3><p>A badge appears only after the matching checks are recorded.</p></div><div><span>02</span><h3>Quotations in writing</h3><p>Specification, quantity, price, lead time and validity date.</p></div><div><span>03</span><h3>Orders on record</h3><p>Purchase order, production stages and dispute history.</p></div></div></section>
-    <section class="wrap sec"><div class="sec-h"><div><p class="kicker">Catalogue</p><h2>Browse by category</h2></div><a class="arrow" href="#/products">All products →</a></div>
-      <ul class="index">${CATS.slice(0, 10).map((c, i) => `<li><a href="#/products?cat=${encodeURIComponent(c)}"><span class="no">${String(i + 1).padStart(2, "0")}</span><span class="nm">${e(c)}</span><span class="ct">${S.products.filter(p => p.cat === c).length} listings</span><span class="go">→</span></a></li>`).join("")}</ul></section>
-    <section class="dark"><div class="wrap dark-in"><div><p class="kicker light">Why Aba first</p><h2>Aba already makes it. Buyers can't always find it.</h2></div>
-      <div><p>Aba has long been associated with footwear, leather goods, garments and bags. Production is concentrated, makers are within reach of a field team, and buyers already travel there. That makes it the right place to prove that verification, quotations and order records can work before expanding to Kano, Lagos, Nnewi, Onitsha and Ogun.</p>
-      <div class="clusters">${["Footwear", "Leather goods", "Bags and luggage", "Garments and fashion"].map(c => `<a href="#/products?cat=${encodeURIComponent(c)}">${e(c)} <span>→</span></a>`).join("")}</div></div></div></section>
-    <section class="wrap sec"><div class="sec-h"><div><p class="kicker">Featured · demonstration listings</p><h2>Wholesale products from Aba</h2></div><a class="arrow" href="#/products">See all →</a></div><div class="grid">${feat.map(pCard).join("")}</div></section>
+    return `<section class="mh"><div class="wrap mh-grid">
+      <nav class="sidecat" aria-label="Categories"><h2>Categories</h2><ul>${CATS.map(c => `<li><a href="#/products?cat=${encodeURIComponent(c)}"><span class="si" style="--h:${HUE[c]}">${icon(c, 20)}</span><span>${e(c)}</span><i>›</i></a></li>`).join("")}</ul></nav>
+      <div class="banner"><p class="kicker light">Pilot cluster · Aba, Abia State</p><h1>Source directly from<br><em>Nigerian manufacturers</em></h1>
+        <p class="lede">Verified factories, wholesale price tiers and written quotations — with a record of every order.</p>
+        <div class="b-actions"><a class="btn gold lg" href="#/products?q=shoes">Browse Aba footwear</a><a class="btn lg outline" href="#/register-manufacturer">List your factory</a></div>
+        <ul class="b-tags"><li>MOQ &amp; lead times shown</li><li>Naira pricing</li><li>Staged verification</li><li>Order tracking</li></ul>
+        <div class="b-tiles">${["Footwear", "Leather goods", "Bags and luggage", "Garments and fashion"].map(c => `<a href="#/products?cat=${encodeURIComponent(c)}" style="--h:${HUE[c]}">${icon(c, 38)}<span>${e(c)}<small>${S.products.filter(p => p.cat === c).length} listings</small></span></a>`).join("")}</div></div>
+      <aside class="rail"><form class="rfq-q" data-form="rfq-quick"><h2>Request a quotation</h2><p class="muted sm">Tell suppliers what you need. Compare written quotes.</p>
+        <label>Product<input name="pn" required placeholder="e.g. Men's leather loafers"></label><div class="row"><label>Quantity<input type="number" name="qty" min="1" required placeholder="500"></label><label>Unit<select name="u"><option>pairs</option><option>pieces</option><option>units</option></select></label></div>
+        <label>Deliver to<input name="dest" placeholder="City, State"></label><button class="btn gold block">Get quotations</button><p class="sm muted c">Free for buyers during the pilot</p></form>
+        <div class="rail-b">${me() ? `<p><b>Signed in</b> as ${e(me().role)}</p><a class="btn ghost block" href="#/${me().role === "buyer" ? "buyer" : me().role === "maker" ? "maker" : "admin"}">Open dashboard</a>` : `<p><b>New to 9jaSource?</b></p><a class="btn ghost block" href="#/login">Sign in / join</a>`}</div></aside></div></section>
+    <section class="trustbar"><div class="wrap tb-in"><div><b>Verification in levels</b><span>Badges only after checks are recorded</span></div><div><b>Written quotations</b><span>Price, quantity, lead time, validity</span></div><div><b>Purchase orders</b><span>Production stages and dispute history</span></div><div><b>Built for Nigeria</b><span>₦ pricing · +234 numbers · mobile-first</span></div></div></section>
+    ${floor("Footwear &amp; leather goods", "Loafers, sandals, safety boots, belts and finished leather from Aba and Kano workshops.", ["Footwear", "Leather goods"], 150)}
+    ${floor("Bags, uniforms &amp; garments", "School and corporate bags, polo shirts and uniforms made to specification.", ["Bags and luggage", "Garments and fashion"], 215)}
+    <section class="rfqband"><div class="wrap rb-in"><div><p class="kicker light">Request for quotation</p><h2>One request. Several written quotations.</h2><p>Describe the product, quantity, delivery place and date. Matching manufacturers respond with a priced quotation you can compare side by side, then accept to create a purchase order.</p><a class="btn gold lg" href="#/rfq/new">Post an RFQ</a></div>
+      <div class="doc" aria-label="Example quotation comparison"><div class="doc-h"><span>Illustrative example</span><span>Not real data</span></div><h3>Men's leather loafers — 500 pairs</h3><table class="dt"><thead><tr><th>Supplier</th><th>Level</th><th>Lead</th><th class="r">Unit price</th></tr></thead><tbody>
+        <tr class="best"><td><b>Supplier A</b><small>Aba</small></td><td>L2</td><td>21 d</td><td class="r"><b>₦15,200</b></td></tr><tr><td><b>Supplier B</b><small>Aba</small></td><td>L1</td><td>28 d</td><td class="r">₦15,900</td></tr><tr><td><b>Supplier C</b><small>Kano</small></td><td>L0</td><td>30 d</td><td class="r">₦14,800</td></tr></tbody></table></div></div></section>
+    <section class="wrap sec"><div class="sec-h"><div><p class="kicker">Suppliers · demonstration profiles</p><h2>Manufacturers in Aba</h2></div><a class="arrow" href="#/manufacturers">All manufacturers →</a></div><div class="grid g4">${aba.map(mCard).join("")}</div></section>
+    <section class="dark"><div class="wrap dark-in"><div><p class="kicker light">Why Aba first</p><h2>Aba already makes it. Buyers can't always find it.</h2></div><div><p>Aba has long been associated with footwear, leather goods, garments and bags. Production is concentrated, makers are within reach of a field team, and buyers already travel there. That makes it the right place to prove that verification, quotations and order records work before expanding to Kano, Lagos, Nnewi, Onitsha and Ogun.</p></div></div></section>
     <section class="wrap sec"><div class="sec-h"><div><p class="kicker">Method</p><h2>From informal sales to structured trade</h2></div></div>
       <table class="cmp"><thead><tr><th></th><th>Typical today <em>(hypothesis — to validate in discovery)</em></th><th>With 9jaSource</th></tr></thead><tbody>${rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></section>
-    <section class="wrap sec"><div class="sec-h"><div><p class="kicker">Suppliers · demonstration profiles</p><h2>Manufacturers in Aba</h2></div><a class="arrow" href="#/manufacturers">All manufacturers →</a></div><div class="grid g3">${aba.map(mCard).join("")}</div></section>
     <section class="wrap sec"><div class="sec-h"><div><p class="kicker">Trust</p><h2>Four levels, defined in advance</h2></div><a class="arrow" href="#/verification">How verification works →</a></div>
       <div class="ladder">${BADGES.map(b => `<div class="rung r${b.lvl}"><span class="lv">Level ${b.lvl}</span><h3>${e(b.name)}</h3><p>${e(b.desc)}</p></div>`).join("")}</div>
       <p class="note">No demonstration manufacturer has actually been verified; levels shown illustrate the workflow only.</p></section>
-    <section class="wrap sec duo"><div class="pane"><p class="kicker">For buyers</p><h2>Post what you need. Compare written quotations.</h2><a class="btn lg" href="#/rfq/new">Request a quotation</a></div>
-      <div class="pane alt"><p class="kicker">For manufacturers</p><h2>Create a free profile and receive qualified RFQs.</h2><a class="btn lg ghost" href="#/register-manufacturer">List your factory</a></div></section>`;
+    <section class="wrap sec duo"><div class="pane"><p class="kicker">For buyers</p><h2>Post what you need. Compare written quotations.</h2><a class="btn lg" href="#/rfq/new">Request a quotation</a></div><div class="pane alt"><p class="kicker">For manufacturers</p><h2>Create a free profile and receive qualified RFQs.</h2><a class="btn lg gold" href="#/register-manufacturer">List your factory</a></div></section>`;
   }
 
   function products() {
@@ -177,15 +175,15 @@
 
   function rfqNew() {
     const q = query(), p = q.p ? prod(q.p) : null, m = q.m ? mf(q.m) : (p ? mf(p.mid) : null);
-    const states = [...new Set(S.manufacturers.map(x => x.state))].sort(), qty = p ? Math.max(p.moq, 500) : "";
+    const states = [...new Set(S.manufacturers.map(x => x.state))].sort(), qty = p ? Math.max(p.moq, 500) : (q.qty || "");
     return `<div class="wrap sec"><p class="crumb"><a href="#/">Home</a> › New RFQ</p><div class="layout r"><section><h1>Request for quotation</h1><p class="muted">Tell manufacturers exactly what you need. You'll receive priced quotations to compare.</p>
       <form class="form" data-form="rfq"><input type="hidden" name="mid" value="${m ? m.id : ""}">
-      <fieldset><legend><span class="n">1</span> What do you need?</legend><label>Product<input name="product" required value="${e(p ? p.name.replace(" (demo)", "") : "")}" placeholder="e.g. Men's leather loafers"></label>
+      <fieldset><legend><span class="n">1</span> What do you need?</legend><label>Product<input name="product" required value="${e(p ? p.name.replace(" (demo)", "") : (q.pn || ""))}" placeholder="e.g. Men's leather loafers"></label>
       <div class="row"><label>Category<select name="cat">${CATS.map(c => `<option ${(p && p.cat === c) || (m && !p && m.cats[0] === c) ? "selected" : ""}>${e(c)}</option>`).join("")}</select></label><label>Quantity<input type="number" name="qty" min="1" required value="${qty}"></label></div>
       <label>Specifications<textarea name="specs" rows="3" required placeholder="Material, sizes, colours, standards…"></textarea></label><label>Customisation <span class="opt">optional</span><textarea name="custom" rows="2" placeholder="Logo, labels, packaging…"></textarea></label></fieldset>
       <fieldset><legend><span class="n">2</span> Budget &amp; supplier preference</legend><div class="row"><label>Budget per unit — min (₦) <span class="opt">optional</span><input type="number" name="bmin" min="0"></label><label>Budget per unit — max (₦) <span class="opt">optional</span><input type="number" name="bmax" min="0"></label></div>
       <label>Preferred manufacturer state<select name="loc"><option value="">Any location</option>${states.map(s => `<option ${m && m.state === s ? "selected" : ""}>${e(s)}</option>`).join("")}</select></label></fieldset>
-      <fieldset><legend><span class="n">3</span> Delivery</legend><div class="row"><label>City<input name="destCity" required placeholder="e.g. Lagos"></label><label>State<input name="destState" required placeholder="e.g. Lagos"></label></div>
+      <fieldset><legend><span class="n">3</span> Delivery</legend><div class="row"><label>City<input name="destCity" required placeholder="e.g. Lagos" value="${e((q.dest || "").split(",")[0].trim())}"></label><label>State<input name="destState" required placeholder="e.g. Lagos" value="${e(((q.dest || "").split(",")[1] || "").trim())}"></label></div>
       <label>Required by<input type="date" name="needBy" required min="${today()}"></label></fieldset><button class="btn lg">Submit RFQ</button></form></section>
       <aside><div class="card"><h2 class="first">${m ? "Sending to" : "Open RFQ"}</h2>${m ? `<div class="sup"><span class="mono" style="--h:${HUE[m.cats[0]] || 150}">${e(initials(m.name))}</span><div><b>${e(shortName(m.name))}</b><small>${e(m.city)}, ${e(m.state)}</small></div></div>${badge(m)}<p><a href="#/rfq/new">Make it open to all matching manufacturers</a></p>` : `<p>Visible to manufacturers whose category and location match.</p>`}
       <h3>What happens next</h3><ol class="next"><li>Manufacturers review your specs</li><li>You receive written quotations</li><li>Accept one to create a purchase order</li></ol></div></aside></div></div>`;
@@ -313,6 +311,7 @@
     resolve(d) { const o = S.orders.find(x => x.id === d.id); o.dispute.status = "Resolved"; o.history.push({ t: today(), msg: "Dispute resolved by admin" }); save(); render(); }
   };
   const F = {
+    "rfq-quick"(fd) { const p = new URLSearchParams({ pn: fd.get("pn"), qty: fd.get("qty"), dest: fd.get("dest") || "" }); go("#/rfq/new?" + p); },
     search(fd) { const p = new URLSearchParams(); if (fd.get("q")) p.set("q", fd.get("q")); if (fd.get("cat")) p.set("cat", fd.get("cat")); go("#/products?" + p); },
     filter(fd, f) { const p = new URLSearchParams(); fd.forEach((v, k) => { if (v && v !== "0") p.set(k, v); }); go("#/" + f.dataset.target + "?" + p); },
     "register-buyer"(fd) { const u = { id: uid("b"), role: "buyer", name: fd.get("name") + " · " + fd.get("company"), email: fd.get("email"), phone: fd.get("phone") }; S.users.push(u); S.session = { role: "buyer", id: u.id, name: u.name }; save(); toast("Buyer account created (local prototype only)."); go("#/buyer"); },

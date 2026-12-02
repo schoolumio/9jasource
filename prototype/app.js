@@ -55,26 +55,25 @@
   function header() {
     const s = me();
     const dash = s ? `#/${s.role === "buyer" ? "buyer" : s.role === "maker" ? "maker" : "admin"}` : "#/login";
-    const acct = s ? `<a class="acct" href="${dash}"><span class="av">${e((s.name.replace(/^DEMO \w+ · /, "")[0] || "U").toUpperCase())}</span><span class="hide-sm">Dashboard</span></a><button class="link" data-act="logout">Sign out</button>`
-      : `<a href="#/login">Sign in</a><a class="btn sm" href="#/register-manufacturer">List your factory</a>`;
+    const acct = s ? `<a href="${dash}">Dashboard</a><button class="link" data-act="logout">Sign out</button>` : `<a href="#/login">Sign in</a><a class="btn sm" href="#/register-manufacturer">List your factory</a>`;
+    const onHome = (location.hash || "#/") === "#/" || location.hash === "";
     return `<a class="skip" href="#main">Skip to content</a>
-      <div class="util"><div class="wrap"><span><b>Prototype</b> · fictional demo data · payments, verification &amp; logistics are not live</span><span class="hide-sm">Pilot cluster: Aba, Abia State</span></div></div>
-      <header class="top"><div class="wrap bar"><a class="logo" href="#/" aria-label="9jaSource home"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0e5c3b"/><path d="M12 28V14l8-4 8 4v14l-8 4z" fill="none" stroke="#f2c14e" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 14l8 4 8-4M20 18v14" stroke="#fff" stroke-width="2" fill="none"/></svg><span>9ja<b>Source</b></span></a>
-      <form class="search" data-form="search" role="search"><label class="sr" for="q">Search products</label><select name="cat" aria-label="Category"><option value="">All categories</option>${CATS.map(c => `<option>${e(c)}</option>`).join("")}</select>
-        <input id="q" name="q" placeholder="Search products or manufacturers — e.g. leather shoes" autocomplete="off"><button class="btn" aria-label="Search">Search</button></form>
+      <div class="util"><div class="wrap"><span>Working prototype — fictional demonstration data. Payments, verification and logistics are not live.</span></div></div>
+      <header class="top"><div class="wrap bar"><a class="logo" href="#/" aria-label="9jaSource home"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#0b3d2b"/><path d="M8 24V10l8-4 8 4v14M8 10l8 4 8-4M16 14v12" stroke="#d9a15b" stroke-width="2" fill="none" stroke-linejoin="round"/></svg><span>9ja<b>Source</b></span></a>
+      <nav class="mainnav" aria-label="Main"><a href="#/products">Products</a><a href="#/manufacturers">Manufacturers</a><a href="#/rfq/new">Request a quotation</a><a href="#/verification">Verification</a></nav>
       <div class="acts">${acct}</div></div>
-      <nav class="catnav" aria-label="Main"><div class="wrap"><a href="#/products">All products</a><a href="#/manufacturers">Manufacturers</a>${["Footwear", "Bags and luggage", "Garments and fashion", "Leather goods"].map(c => `<a class="hide-sm" href="#/products?cat=${encodeURIComponent(c)}">${e(c)}</a>`).join("")}<a href="#/rfq/new" class="rfqlink">Post an RFQ</a><a href="#/verification">Verification</a></div></nav></header>`;
+      ${onHome ? "" : `<div class="subbar"><div class="wrap"><form class="search" data-form="search" role="search"><label class="sr" for="q">Search</label><select name="cat" aria-label="Category"><option value="">All categories</option>${CATS.map(c => `<option>${e(c)}</option>`).join("")}</select><input id="q" name="q" placeholder="Search products — e.g. leather shoes" autocomplete="off"><button class="btn">Search</button></form></div></div>`}</header>`;
   }
   function footer() {
-    return `<footer><div class="wrap fgrid"><div><div class="logo light"><span>9ja<b>Source</b></span></div><p>Digital trade infrastructure for Nigerian manufacturing. Starting in Aba, Abia State.</p></div>
-      <div><h4>Buyers</h4><a href="#/products">Browse products</a><a href="#/manufacturers">Find manufacturers</a><a href="#/rfq/new">Post an RFQ</a></div>
-      <div><h4>Manufacturers</h4><a href="#/register-manufacturer">List your factory</a><a href="#/verification">Get verified</a><a href="#/login">Sign in</a></div>
-      <div><h4>About this prototype</h4><p class="sm">All businesses and prices are fictional. “9jaSource” is a provisional name; trademark, domain and CAC availability are unchecked.</p><button class="link" data-act="reset">Reset demo data</button></div></div></footer>`;
+    return `<footer><div class="wrap fgrid"><div><div class="logo light"><span>9ja<b>Source</b></span></div><p>Digital trade infrastructure for Nigerian manufacturing. Pilot cluster: Aba, Abia State.</p></div>
+      <div><h4>Buyers</h4><a href="#/products">Browse products</a><a href="#/manufacturers">Find manufacturers</a><a href="#/rfq/new">Request a quotation</a></div>
+      <div><h4>Manufacturers</h4><a href="#/register-manufacturer">List your factory</a><a href="#/verification">Verification levels</a><a href="#/login">Sign in</a></div>
+      <div><h4>About this prototype</h4><p class="sm">All businesses, prices and capacities are fictional. “9jaSource” is a provisional name — trademark, domain and CAC availability are unchecked.</p><button class="link" data-act="reset">Reset demo data</button></div></div></footer>`;
   }
 
   // ---------- cards ----------
   function mCard(m) {
-    return `<article class="card mc"><div class="mc-head"><span class="mono" style="--h:${HUE[m.cats[0]] || 150}">${e(initials(m.name))}</span><div><h3><a href="#/m/${m.id}">${e(shortName(m.name))}</a> ${m.demo ? demoTag : ""}</h3><p class="muted sm">📍 ${e(m.city)}, ${e(m.state)}</p></div></div>
+    return `<article class="card mc"><div class="mc-head"><span class="mono" style="--h:${HUE[m.cats[0]] || 150}">${e(initials(m.name))}</span><div><h3><a href="#/m/${m.id}">${e(shortName(m.name))}</a> ${m.demo ? demoTag : ""}</h3><p class="muted sm">${e(m.city)}, ${e(m.state)}</p></div></div>
       ${badge(m)}<p class="clamp">${e(m.about)}</p><div class="chips">${m.cats.map(c => `<span>${e(c)}</span>`).join("")}</div>
       <dl class="mini"><div><dt>MOQ</dt><dd>${m.moq}</dd></div><div><dt>Lead time</dt><dd>~${m.leadDays}d</dd></div><div><dt>Products</dt><dd>${S.products.filter(p => p.mid === m.id).length}</dd></div></dl>
       <a class="btn ghost block" href="#/m/${m.id}">View profile</a></article>`;
@@ -89,29 +88,38 @@
 
   // ---------- pages ----------
   function home() {
-    const aba = S.manufacturers.filter(m => m.city === "Aba");
+    const aba = S.manufacturers.filter(m => m.city === "Aba").slice(0, 3);
     const feat = ["p1", "p6", "p8", "p5"].map(prod).filter(Boolean);
-    return `<section class="hero"><div class="wrap hero-in"><div class="hero-copy">
-      <p class="eyebrow"><span class="dot"></span> Aba pilot · footwear, leather, bags &amp; garments</p>
-      <h1>Source directly from <em>Nigerian manufacturers</em></h1>
-      <p class="lead">Find factories, compare wholesale prices and request quotations for bulk orders — with a clear record of every step.</p>
-      <form class="hero-search" data-form="search"><label class="sr" for="hq">What are you sourcing?</label><input id="hq" name="q" placeholder="What are you sourcing? e.g. leather shoes"><button class="btn gold lg">Find suppliers</button></form>
-      <p class="chips-row"><span>Popular:</span>${["Leather shoes", "School bags", "Polo shirts", "Uniforms", "Leather"].map(w => `<a href="#/products?q=${encodeURIComponent(w.split(" ")[0].toLowerCase())}">${w}</a>`).join("")}</p>
-      <ul class="hero-stats"><li><b>4</b><span>launch categories</span></li><li><b>3</b><span>verification levels beyond listing</span></li><li><b>₦</b><span>Naira pricing, MOQ &amp; lead times</span></li></ul></div>
-      <aside class="rfq-demo" aria-label="Example RFQ comparison"><p class="tag">Illustrative example</p><h2>RFQ: 500 pairs men's loafers</h2><p class="muted sm">Deliver to Lagos · needed by 1 Mar</p>
-        <div class="q best"><div><b>Supplier A · Aba</b><small>L2 · 21 days</small></div><div class="pr">₦15,200<small>/pair</small></div></div>
-        <div class="q"><div><b>Supplier B · Aba</b><small>L1 · 28 days</small></div><div class="pr">₦15,900<small>/pair</small></div></div>
-        <div class="q"><div><b>Supplier C · Kano</b><small>L0 · 30 days</small></div><div class="pr">₦14,800<small>/pair</small></div></div>
-        <p class="sm muted">Compare price, lead time and verification level side by side, then issue a purchase order.</p></aside></div></section>
-    <section class="strip"><div class="wrap strip-in"><div><b>Verification you can read</b><span>Badges appear only after checks are done</span></div><div><b>Quotes in writing</b><span>Specs, quantity, price, lead time</span></div><div><b>Orders you can track</b><span>PO, production stages, disputes</span></div><div><b>Built for Nigeria</b><span>₦, +234 numbers, mobile-first</span></div></div></section>
-    <section class="wrap sec"><div class="sec-h"><h2>Browse categories</h2><a href="#/products">View all →</a></div><div class="cats">${CATS.slice(0, 8).map(c => `<a class="cat" href="#/products?cat=${encodeURIComponent(c)}" style="--h:${HUE[c]}"><span class="ci">${icon(c, 34)}</span><span><b>${e(c)}</b><small>${S.products.filter(p => p.cat === c).length} listings</small></span></a>`).join("")}</div></section>
-    <section class="wrap sec"><div class="sec-h"><h2>Featured products ${demoTag}</h2><a href="#/products">See all →</a></div><div class="grid">${feat.map(pCard).join("")}</div></section>
-    <section class="band"><div class="wrap sec"><div class="sec-h"><h2>How it works</h2></div><div class="steps">
-      ${[["Search or post an RFQ", "Browse catalogues or describe exactly what you need."], ["Compare suppliers", "Tier prices, MOQ, lead time, location and verification level."], ["Get written quotes", "Manufacturers respond with a priced quotation for your quantity."], ["Order and track", "Accept a quote to create a purchase order and follow production."]].map((s, i) => `<div class="step"><span class="n">${i + 1}</span><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join("")}</div></div></section>
-    <section class="wrap sec"><div class="sec-h"><h2>Manufacturers in Aba ${demoTag}</h2><a href="#/manufacturers">All manufacturers →</a></div><div class="grid">${aba.map(mCard).join("")}</div></section>
-    <section class="wrap sec"><div class="sec-h"><h2>Trust, in clear levels</h2><a href="#/verification">How we verify →</a></div><div class="lvls">${BADGES.map(b => `<div class="lvl"><span class="badge b${b.lvl}">L${b.lvl}</span><h3>${e(b.name)}</h3><p>${e(b.desc)}</p></div>`).join("")}</div>
-      <p class="note">No demo manufacturer here has actually been verified; badges illustrate the workflow only.</p></section>
-    <section class="cta"><div class="wrap cta-in"><div><h2>Make things? Be found by serious buyers.</h2><p>Create a free profile, list your products with wholesale prices, and receive RFQs.</p></div><a class="btn gold lg" href="#/register-manufacturer">List your factory — free</a></div></section>`;
+    const rows = [["Finding suppliers", "Walk the market, rely on referrals and social media", "Search by category, location, MOQ and verification level"], ["Agreeing a price", "Verbal negotiation, message by message", "Written quotation: unit price, quantity, lead time, validity"], ["Judging credibility", "Reputation and trust in the individual", "Staged checks, each one recorded and dated"], ["Placing the order", "Phone call and a deposit", "Purchase order tied to the accepted quotation"], ["Following production", "Calling to ask", "Order stages visible to both parties"], ["Resolving a problem", "Informal, often no record", "Dispute opened against the order, with its history"]];
+    return `<section class="hero2"><div class="wrap hero2-in"><div>
+      <p class="kicker">Pilot cluster · Aba, Abia State</p>
+      <h1>Nigerian manufacturing,<br><em>easier to buy from.</em></h1>
+      <p class="lede">9jaSource connects bulk buyers with Nigerian factories and workshops — starting with Aba's footwear, leather, bag and garment makers. Compare suppliers, request written quotations and keep a record of every order.</p>
+      <form class="hero-search" data-form="search" role="search"><label class="sr" for="hq">What are you sourcing?</label><select name="cat" aria-label="Category"><option value="">All categories</option>${CATS.map(c => `<option>${e(c)}</option>`).join("")}</select><input id="hq" name="q" placeholder="What are you sourcing? e.g. leather shoes"><button class="btn">Search</button></form>
+      <p class="try">Try: ${["shoes", "bags", "polo", "uniform", "leather"].map(w => `<a href="#/products?q=${w}">${w}</a>`).join(" · ")}</p>
+      <div class="hero-links"><a class="btn lg" href="#/rfq/new">Request a quotation</a><a class="arrow" href="#/register-manufacturer">I'm a manufacturer →</a></div></div>
+      <aside class="doc" aria-label="Example quotation comparison"><div class="doc-h"><span>RFQ · illustrative example</span><span>Not real data</span></div>
+        <h2>Men's leather loafers — 500 pairs</h2><p class="muted sm">Delivery: Lagos · Required by 1 March · Black, sizes 40–46</p>
+        <table class="dt"><thead><tr><th>Supplier</th><th>Verification</th><th>Lead time</th><th class="r">Unit price</th></tr></thead><tbody>
+        <tr class="best"><td><b>Supplier A</b><small>Aba, Abia</small></td><td>Level 2</td><td>21 days</td><td class="r"><b>₦15,200</b></td></tr>
+        <tr><td><b>Supplier B</b><small>Aba, Abia</small></td><td>Level 1</td><td>28 days</td><td class="r">₦15,900</td></tr>
+        <tr><td><b>Supplier C</b><small>Kano, Kano</small></td><td>Level 0</td><td>30 days</td><td class="r">₦14,800</td></tr></tbody></table>
+        <p class="doc-f"><span>Order value at Supplier A</span><b>₦7,600,000</b></p></aside></div></section>
+    <section class="keys"><div class="wrap keys-in"><div><span>01</span><h3>Verification in levels</h3><p>A badge appears only after the matching checks are recorded.</p></div><div><span>02</span><h3>Quotations in writing</h3><p>Specification, quantity, price, lead time and validity date.</p></div><div><span>03</span><h3>Orders on record</h3><p>Purchase order, production stages and dispute history.</p></div></div></section>
+    <section class="wrap sec"><div class="sec-h"><div><p class="kicker">Catalogue</p><h2>Browse by category</h2></div><a class="arrow" href="#/products">All products →</a></div>
+      <ul class="index">${CATS.slice(0, 10).map((c, i) => `<li><a href="#/products?cat=${encodeURIComponent(c)}"><span class="no">${String(i + 1).padStart(2, "0")}</span><span class="nm">${e(c)}</span><span class="ct">${S.products.filter(p => p.cat === c).length} listings</span><span class="go">→</span></a></li>`).join("")}</ul></section>
+    <section class="dark"><div class="wrap dark-in"><div><p class="kicker light">Why Aba first</p><h2>Aba already makes it. Buyers can't always find it.</h2></div>
+      <div><p>Aba has long been associated with footwear, leather goods, garments and bags. Production is concentrated, makers are within reach of a field team, and buyers already travel there. That makes it the right place to prove that verification, quotations and order records can work before expanding to Kano, Lagos, Nnewi, Onitsha and Ogun.</p>
+      <div class="clusters">${["Footwear", "Leather goods", "Bags and luggage", "Garments and fashion"].map(c => `<a href="#/products?cat=${encodeURIComponent(c)}">${e(c)} <span>→</span></a>`).join("")}</div></div></div></section>
+    <section class="wrap sec"><div class="sec-h"><div><p class="kicker">Featured · demonstration listings</p><h2>Wholesale products from Aba</h2></div><a class="arrow" href="#/products">See all →</a></div><div class="grid">${feat.map(pCard).join("")}</div></section>
+    <section class="wrap sec"><div class="sec-h"><div><p class="kicker">Method</p><h2>From informal sales to structured trade</h2></div></div>
+      <table class="cmp"><thead><tr><th></th><th>Typical today <em>(hypothesis — to validate in discovery)</em></th><th>With 9jaSource</th></tr></thead><tbody>${rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></section>
+    <section class="wrap sec"><div class="sec-h"><div><p class="kicker">Suppliers · demonstration profiles</p><h2>Manufacturers in Aba</h2></div><a class="arrow" href="#/manufacturers">All manufacturers →</a></div><div class="grid g3">${aba.map(mCard).join("")}</div></section>
+    <section class="wrap sec"><div class="sec-h"><div><p class="kicker">Trust</p><h2>Four levels, defined in advance</h2></div><a class="arrow" href="#/verification">How verification works →</a></div>
+      <div class="ladder">${BADGES.map(b => `<div class="rung r${b.lvl}"><span class="lv">Level ${b.lvl}</span><h3>${e(b.name)}</h3><p>${e(b.desc)}</p></div>`).join("")}</div>
+      <p class="note">No demonstration manufacturer has actually been verified; levels shown illustrate the workflow only.</p></section>
+    <section class="wrap sec duo"><div class="pane"><p class="kicker">For buyers</p><h2>Post what you need. Compare written quotations.</h2><a class="btn lg" href="#/rfq/new">Request a quotation</a></div>
+      <div class="pane alt"><p class="kicker">For manufacturers</p><h2>Create a free profile and receive qualified RFQs.</h2><a class="btn lg ghost" href="#/register-manufacturer">List your factory</a></div></section>`;
   }
 
   function products() {
@@ -148,7 +156,7 @@
     const m = mf(id); if (!m) return notFound();
     const l = level(m), ps = S.products.filter(p => p.mid === id), h = HUE[m.cats[0]] || 150;
     return `<section class="mhead" style="--h:${h}"><div class="wrap"><p class="crumb light"><a href="#/manufacturers">Manufacturers</a> › ${e(shortName(m.name))}</p><div class="mh-in"><span class="mono xl" style="--h:${h}">${e(initials(m.name))}</span>
-      <div><h1>${e(shortName(m.name))} ${m.demo ? demoTag : ""}</h1><p>📍 ${e(m.city)}, ${e(m.state)} · ${e(m.cats.join(", "))}</p><p>${badge(m)}</p></div><a class="btn gold lg" href="#/rfq/new?m=${m.id}">Request a quotation</a></div></div></section>
+      <div><h1>${e(shortName(m.name))} ${m.demo ? demoTag : ""}</h1><p>${e(m.city)}, ${e(m.state)} · ${e(m.cats.join(", "))}</p><p>${badge(m)}</p></div><a class="btn gold lg" href="#/rfq/new?m=${m.id}">Request a quotation</a></div></div></section>
       <div class="wrap sec"><div class="layout r"><section><h2 class="first">About</h2><p>${e(m.about)}</p><h2>Verification record</h2><ul class="checks">${CHECKS.map(c => `<li class="${m.checks[c[0]] ? "ok" : ""}"><span>${m.checks[c[0]] ? "✔" : "○"}</span>${e(c[1])}<em>${m.checks[c[0]] ? "Completed" : "Not completed"}</em></li>`).join("")}</ul>
         <p class="note">${m.demo ? "Demo business: these checks are illustrative and were not performed." : l ? "Checks above were completed by 9jaSource staff." : "Not yet verified — treat all claims as self-declared."}</p>
         <h2>Products (${ps.length})</h2><div class="grid g2">${ps.map(pCard).join("") || "<p>No products listed yet.</p>"}</div></section>
@@ -164,7 +172,7 @@
         <p class="muted sm">Indicative list prices (demo). The final price is set in the manufacturer's written quotation.</p>
         <h2>Specifications</h2><dl class="spec">${Object.entries(p.variants).map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join("")}<div><dt>Minimum order</dt><dd>${p.moq} units</dd></div><div><dt>Lead time</dt><dd>~${p.leadDays} days</dd></div></dl></div>
         <aside class="buybox"><h2 class="first">Estimate your order</h2><label>Quantity<input type="number" id="calcq" min="1" value="${Math.max(p.moq, 500 > p.moq * 6 ? p.moq : 500)}" data-calc="${p.id}"></label><p id="calcout" class="calc"></p>
-          <a class="btn lg block" href="#/rfq/new?p=${p.id}">Request quotation</a><div class="sup"><span class="mono" style="--h:${HUE[m.cats[0]] || 150}">${e(initials(m.name))}</span><div><a href="#/m/${m.id}"><b>${e(shortName(m.name))}</b></a><small>📍 ${e(m.city)}, ${e(m.state)}</small></div></div>${badge(m)}</aside></div></div>`;
+          <a class="btn lg block" href="#/rfq/new?p=${p.id}">Request quotation</a><div class="sup"><span class="mono" style="--h:${HUE[m.cats[0]] || 150}">${e(initials(m.name))}</span><div><a href="#/m/${m.id}"><b>${e(shortName(m.name))}</b></a><small>${e(m.city)}, ${e(m.state)}</small></div></div>${badge(m)}</aside></div></div>`;
   }
 
   function rfqNew() {
@@ -179,15 +187,15 @@
       <label>Preferred manufacturer state<select name="loc"><option value="">Any location</option>${states.map(s => `<option ${m && m.state === s ? "selected" : ""}>${e(s)}</option>`).join("")}</select></label></fieldset>
       <fieldset><legend><span class="n">3</span> Delivery</legend><div class="row"><label>City<input name="destCity" required placeholder="e.g. Lagos"></label><label>State<input name="destState" required placeholder="e.g. Lagos"></label></div>
       <label>Required by<input type="date" name="needBy" required min="${today()}"></label></fieldset><button class="btn lg">Submit RFQ</button></form></section>
-      <aside><div class="card"><h2 class="first">${m ? "Sending to" : "Open RFQ"}</h2>${m ? `<div class="sup"><span class="mono" style="--h:${HUE[m.cats[0]] || 150}">${e(initials(m.name))}</span><div><b>${e(shortName(m.name))}</b><small>📍 ${e(m.city)}, ${e(m.state)}</small></div></div>${badge(m)}<p><a href="#/rfq/new">Make it open to all matching manufacturers</a></p>` : `<p>Visible to manufacturers whose category and location match.</p>`}
+      <aside><div class="card"><h2 class="first">${m ? "Sending to" : "Open RFQ"}</h2>${m ? `<div class="sup"><span class="mono" style="--h:${HUE[m.cats[0]] || 150}">${e(initials(m.name))}</span><div><b>${e(shortName(m.name))}</b><small>${e(m.city)}, ${e(m.state)}</small></div></div>${badge(m)}<p><a href="#/rfq/new">Make it open to all matching manufacturers</a></p>` : `<p>Visible to manufacturers whose category and location match.</p>`}
       <h3>What happens next</h3><ol class="next"><li>Manufacturers review your specs</li><li>You receive written quotations</li><li>Accept one to create a purchase order</li></ol></div></aside></div></div>`;
   }
 
   function login() {
     return `<div class="wrap sec narrow"><h1>Welcome to 9jaSource</h1><p class="muted">Prototype: no passwords are used or stored. Pick a demo persona to walk through each journey.</p>
-      <div class="persona"><div class="card"><span class="pi">🛒</span><h3>Buyer</h3><p>Lagos retailer sourcing shoes in bulk.</p><button class="btn block" data-act="demo" data-role="b1">Continue as buyer</button></div>
-      <div class="card"><span class="pi">🏭</span><h3>Manufacturer</h3><p>Aba footwear workshop (fictional).</p><button class="btn block" data-act="demo" data-role="u_m1">Continue as manufacturer</button></div>
-      <div class="card"><span class="pi">🛡️</span><h3>Admin</h3><p>Verification &amp; operations team.</p><button class="btn block" data-act="demo" data-role="u_admin">Continue as admin</button></div></div>
+      <div class="persona"><div class="card"><h3>Buyer</h3><p>Lagos retailer sourcing shoes in bulk.</p><button class="btn block" data-act="demo" data-role="b1">Continue as buyer</button></div>
+      <div class="card"><h3>Manufacturer</h3><p>Aba footwear workshop (fictional).</p><button class="btn block" data-act="demo" data-role="u_m1">Continue as manufacturer</button></div>
+      <div class="card"><h3>Admin</h3><p>Verification &amp; operations team.</p><button class="btn block" data-act="demo" data-role="u_admin">Continue as admin</button></div></div>
       <h2>Or create a buyer account</h2><form class="form" data-form="register-buyer"><div class="row"><label>Full name<input name="name" required></label><label>Company<input name="company" required></label></div>
       <div class="row"><label>Email<input type="email" name="email" required></label><label>Phone (Nigerian)<input name="phone" required placeholder="08012345678" pattern="^(\\+234|0)[789][01]\\d{8}$" title="Nigerian mobile number, e.g. 08012345678"></label></div><button class="btn">Create buyer account</button></form></div>`;
   }

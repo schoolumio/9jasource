@@ -19,4 +19,4 @@
 3. The "demo auto-quote" is generated from tier prices to support demonstration; real quotes are manual.
 4. Prices, capacities and businesses are fictional placeholders.
 5. Accessibility basics (labels, focus, contrast, skip link) implemented but not formally audited.
-**It must not be described as production-ready.**
+**Superseded:** the static prototype has been replaced by the Next.js application. See `docs/06-production-readiness.md` for current status and limits.
